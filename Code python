@@ -41,3 +41,54 @@ df_fake = pd.DataFrame(data, columns=['Date', 'Libelle', 'Montant'])
 df_fake.to_csv('export_banque.csv', index=False, sep=';', encoding='utf-8')
 
 print(f"Fichier 'export_banque.csv' de {n_lignes} lignes généré avec succès !")
+
+from google.colab import drive
+
+# Ensuite, tes chemins ressembleront à ça :
+path = "/content/export_banque.csv"
+df = pd.read_csv(path, sep=';', decimal=',')
+
+# Conversion de la date (essentiel pour les graphiques chronologiques)
+df['Date'] = pd.to_datetime(df['Date'], dayfirst=True)
+
+# S'assurer que le montant est bien numérique (au cas où il resterait des scories)
+df['Montant'] = pd.to_numeric(df['Montant'])
+
+
+#Catégorisation des dépenses
+mapping = {
+    'total': 'Transport',
+    'sncf': 'Transport',
+    'uber': 'Alimentation',
+    'deliveroo': 'Alimentation',
+    'carrefour': 'Courses',
+    'loyer': 'Logement',
+    'edf': 'Logement',
+    'virement parents': 'Revenus',
+    'boulangerie': 'Alimentation',
+    'amazon': 'Shopping',
+    'zara': 'Shopping',
+    'netflix': 'Loisirs'
+}
+
+def appliquer_categorie(libelle):
+    libelle_lower = str(libelle).lower()
+    for mot_cle, categorie in mapping.items():
+        if mot_cle in libelle_lower:
+            return categorie
+    return 'Autre'
+
+df['Categorie'] = df['Libelle'].apply(appliquer_categorie)
+
+# Extraire le mois et l'année
+df = df.sort_values(by='Date') #Tri par date
+df['Mois'] = df['Date'].dt.strftime('%B %Y') #Ajout d'une colonne'Mois' pour la visualisation dans Power BI
+df['Mois_Nom'] = df['Date'].dt.strftime('%B')  # Ex: March
+df['Annee'] = df['Date'].dt.year               # Ex: 2026
+df['Mois_Annee'] = df['Date'].dt.to_period('M') # Utile pour trier chronologiquement
+
+print(df.head())
+print("\nTypes des colonnes après nettoyage :")
+print(df.dtypes)
+
+df.to_excel('fichier_transactions_nettoyes2NEPAS_UTILISER.xlsx')
