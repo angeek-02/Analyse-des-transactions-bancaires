@@ -1,0 +1,43 @@
+import pandas as pd
+import random
+from datetime import datetime, timedelta
+
+# Configuration
+n_lignes = 100
+start_date = datetime(2026, 1, 1)
+libelles_depenses = {
+    'LOYER MARS 2026': (-850, 'Logement'),
+    'EDF PRELEVEMENT': (-65, 'Logement'),
+    'TOTAL ACCESS': (-50, 'Transport'),
+    'SNCF NOMAD': (-25, 'Transport'),
+    'UBER EATS': (-22, 'Alimentation'),
+    'CARREFOUR MARKET': (-80, 'Alimentation'),
+    'BOULANGERIE': (-5, 'Alimentation'),
+    'NETFLIX': (-12, 'Loisirs'),
+    'ZARA PARIS': (-45, 'Shopping'),
+    'AMAZON': (-30, 'Shopping')
+}
+
+data = []
+
+for i in range(n_lignes):
+    date = start_date + timedelta(days=random.randint(0, 75))
+
+    # Une fois par mois : Le salaire (revenu)
+    if i % 30 == 0:
+        libelle = "VIREMENT PARENTS / BOURSE"
+        montant = 1300.00
+    else:
+        libelle = random.choice(list(libelles_depenses.keys()))
+        # On ajoute une petite variation de prix aléatoire
+        montant = libelles_depenses[libelle][0] + random.uniform(-5, 5)
+
+    # Formatage à la française (avec virgule) pour le CSV
+    montant_str = f"{montant:.2f}".replace('.', ',')
+    data.append([date.strftime('%d/%m/%Y'), libelle, montant_str])
+
+# Création du DataFrame et export
+df_fake = pd.DataFrame(data, columns=['Date', 'Libelle', 'Montant'])
+df_fake.to_csv('export_banque.csv', index=False, sep=';', encoding='utf-8')
+
+print(f"Fichier 'export_banque.csv' de {n_lignes} lignes généré avec succès !")
