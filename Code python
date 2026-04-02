@@ -32,7 +32,7 @@ for i in range(n_lignes):
         # On ajoute une petite variation de prix aléatoire
         montant = libelles_depenses[libelle][0] + random.uniform(-5, 5)
 
-    # Formatage à la française (avec virgule) pour le CSV
+    # Formatage avec virgule pour le CSV
     montant_str = f"{montant:.2f}".replace('.', ',')
     data.append([date.strftime('%d/%m/%Y'), libelle, montant_str])
 
@@ -44,14 +44,13 @@ print(f"Fichier 'export_banque.csv' de {n_lignes} lignes généré avec succès 
 
 from google.colab import drive
 
-# Ensuite, tes chemins ressembleront à ça :
 path = "/content/export_banque.csv"
 df = pd.read_csv(path, sep=';', decimal=',')
 
-# Conversion de la date (essentiel pour les graphiques chronologiques)
+# Conversion de la date
 df['Date'] = pd.to_datetime(df['Date'], dayfirst=True)
 
-# S'assurer que le montant est bien numérique (au cas où il resterait des scories)
+# S'assurer que le montant est bien numérique
 df['Montant'] = pd.to_numeric(df['Montant'])
 
 
@@ -80,12 +79,12 @@ def appliquer_categorie(libelle):
 
 df['Categorie'] = df['Libelle'].apply(appliquer_categorie)
 
-# Extraire le mois et l'année
+# Extraction du mois et de l'année
 df = df.sort_values(by='Date') #Tri par date
 df['Mois'] = df['Date'].dt.strftime('%B %Y') #Ajout d'une colonne'Mois' pour la visualisation dans Power BI
-df['Mois_Nom'] = df['Date'].dt.strftime('%B')  # Ex: March
-df['Annee'] = df['Date'].dt.year               # Ex: 2026
-df['Mois_Annee'] = df['Date'].dt.to_period('M') # Utile pour trier chronologiquement
+df['Mois_Nom'] = df['Date'].dt.strftime('%B')
+df['Annee'] = df['Date'].dt.year
+df['Mois_Annee'] = df['Date'].dt.to_period('M') #trier chronologiquement
 
 print(df.head())
 print("\nTypes des colonnes après nettoyage :")
